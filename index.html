@@ -806,8 +806,8 @@ a.insc-doc:hover { color: var(--navy); }
   .organigramme-grille { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 560px) {
   .organigramme { padding: 1.2rem 1rem 1.4rem; } }
-/* Calendrier de la saison (menu Liens utiles) : les 2 pages
-   du PDF du Comité 17 en images, pleine largeur, à zoomer
+/* Calendrier de la saison (menu Liens utiles) : les 4 images
+   du calendrier du Comité 17, pleine largeur, à zoomer
    au pincement ou au clavier pour lire les petites cases. */
 #page-calendrier-saison .wrap { max-width: 1400px; }
 .calendrier-saison-intro { color: var(--dim); max-width: 62rem;
@@ -819,10 +819,6 @@ a.insc-doc:hover { color: var(--navy); }
   height: auto; }
 .calendrier-saison-page figcaption { color: var(--dim);
   font-weight: 700; margin-top: .7rem; text-align: center; }
-.calendrier-saison-actions { display: flex; gap: .7rem;
-  flex-wrap: wrap; margin: 0 0 1.6rem; }
-.calendrier-saison-actions .btn { border: 0; cursor: pointer;
-  font: inherit; text-transform: uppercase; }
 .calendrier-saison-page { cursor: zoom-in; overflow: auto; }
 .calendrier-saison-page.zoom { cursor: zoom-out; }
 .calendrier-saison-page.zoom img { width: 200%; max-width: none; }
@@ -1435,26 +1431,31 @@ a.insc-doc:hover { color: var(--navy); }
         (Comité Départemental de Tennis de Table 17) : championnat
         par équipes, critérium fédéral, championnats jeunes,
         vétérans et féminins, aux niveaux départemental, régional
-        et national. Touchez une page pour l'agrandir et faire
+        et national. Touchez une image pour l'agrandir et faire
         défiler le détail des mois.</p>
-      <div class="calendrier-saison-actions">
-        <button type="button" class="btn btn-navy"
-          id="calendrier-pdf-ouvrir">⧉ Ouvrir le PDF</button>
-        <button type="button" class="btn btn-yellow"
-          id="calendrier-pdf-telecharger">⬇ Télécharger le PDF</button>
-      </div>
-      <script type="text/plain" id="pdf-calendrier-b64"></script>
       <figure class="calendrier-saison-page" title="Toucher pour agrandir / réduire">
         <img data-media="cal1"
-          alt="Calendrier de la saison 2026/2027, page 1 : août, septembre, octobre, novembre, décembre 2026 et janvier 2027"
-          width="1406" height="1988" loading="lazy">
-        <figcaption>Page 1 — août 2026 à janvier 2027</figcaption>
+          alt="Calendrier de la saison 2026/2027 : août, septembre et octobre"
+          width="1176" height="706" loading="lazy">
+        <figcaption>Août à octobre</figcaption>
       </figure>
       <figure class="calendrier-saison-page" title="Toucher pour agrandir / réduire">
         <img data-media="cal2"
-          alt="Calendrier de la saison 2026/2027, page 2 : février, mars, avril, mai, juin et juillet 2027"
-          width="1406" height="1988" loading="lazy">
-        <figcaption>Page 2 — février à juillet 2027</figcaption>
+          alt="Calendrier de la saison 2026/2027 : novembre, décembre et janvier"
+          width="1169" height="687" loading="lazy">
+        <figcaption>Novembre à janvier</figcaption>
+      </figure>
+      <figure class="calendrier-saison-page" title="Toucher pour agrandir / réduire">
+        <img data-media="cal3"
+          alt="Calendrier de la saison 2026/2027 : février, mars et avril"
+          width="1165" height="683" loading="lazy">
+        <figcaption>Février à avril</figcaption>
+      </figure>
+      <figure class="calendrier-saison-page" title="Toucher pour agrandir / réduire">
+        <img data-media="cal4"
+          alt="Calendrier de la saison 2026/2027 : mai, juin et juillet"
+          width="1169" height="687" loading="lazy">
+        <figcaption>Mai à juillet</figcaption>
       </figure>
     </div>
   </section>
@@ -2661,44 +2662,6 @@ window.CPN_RENDER = function (D) {
     }
   });
 
-  /* Calendrier de la saison : PDF integre en base64 dans la
-     page (aucun lien local), ouvert ou telecharge en Blob,
-     ce qui fonctionne dans le cadre Google Apps Script.
-     Si l'ouverture du nouvel onglet est bloquee, le PDF est
-     telecharge a la place. */
-  var pdfCalendrierUrl = null;
-  function urlPdfCalendrier() {
-    if (pdfCalendrierUrl) return pdfCalendrierUrl;
-    var el = $("pdf-calendrier-b64");
-    if (!el) return null;
-    var binaire = atob(el.textContent.replace(/\s+/g, ""));
-    var octets = new Uint8Array(binaire.length);
-    for (var k = 0; k < binaire.length; k++) {
-      octets[k] = binaire.charCodeAt(k);
-    }
-    pdfCalendrierUrl = URL.createObjectURL(
-      new Blob([octets], { type: "application/pdf" }));
-    return pdfCalendrierUrl;
-  }
-  function telechargerPdfCalendrier() {
-    var url = urlPdfCalendrier();
-    if (!url) return;
-    var a = document.createElement("a");
-    a.href = url;
-    a.download = "Calendrier_2026-2027_-_Format_A3.pdf";
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-  }
-  var btnPdfOuvrir = $("calendrier-pdf-ouvrir");
-  if (btnPdfOuvrir) btnPdfOuvrir.addEventListener("click", function () {
-    var url = urlPdfCalendrier();
-    var fenetre = url ? window.open(url, "_blank") : null;
-    if (!fenetre) telechargerPdfCalendrier();
-  });
-  var btnPdfDl = $("calendrier-pdf-telecharger");
-  if (btnPdfDl) btnPdfDl.addEventListener("click",
-    telechargerPdfCalendrier);
   var pagesCal = document.querySelectorAll(".calendrier-saison-page");
   for (var pc = 0; pc < pagesCal.length; pc++) {
     pagesCal[pc].addEventListener("click", function () {
@@ -2706,13 +2669,9 @@ window.CPN_RENDER = function (D) {
     });
   }
 
-  /* Calendrier de la saison : chargé depuis Medias.html
-     uniquement quand on ouvre cette page. */
+  /* Calendrier de la saison : 4 images chargées depuis
+     Medias.html uniquement quand on ouvre cette page. */
   var mediasDemandes = false;
-  function boutonsPdf(actifs) {
-    if (btnPdfOuvrir) btnPdfOuvrir.disabled = !actifs;
-    if (btnPdfDl) btnPdfDl.disabled = !actifs;
-  }
   function chargerCalendrier() {
     if (location.hash !== "#calendrier-saison" || mediasDemandes || !surAppsScript()) return;
     mediasDemandes = true;
@@ -2722,15 +2681,12 @@ window.CPN_RENDER = function (D) {
         for (var i = 0; i < images.length; i++) {
           images[i].src = medias[images[i].getAttribute("data-media")];
         }
-        $("pdf-calendrier-b64").textContent = medias.pdf;
-        boutonsPdf(true);
       })
       .withFailureHandler(function () {
-        mediasDemandes = false; // nouvel essai à la prochaine visite
+        mediasDemandes = false;
       })
       .getCalendrier();
   }
-  boutonsPdf(false);
   window.addEventListener("hashchange", chargerCalendrier);
   chargerCalendrier();
 

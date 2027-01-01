@@ -122,23 +122,26 @@ a { color: var(--accent); }
 }
 
 /* ---------- Accueil plein cadre ---------- */
+/* Banniere reduite : zone nettement moins haute (marges,
+   logo, titre, accroche, encadre et boutons resserres),
+   tout le contenu reste affiche et lisible. */
 .hero {
   text-align: center; color: #fff;
-  padding: 3.2rem 1rem 3.6rem;
+  padding: 1.3rem 1rem 1.5rem;
   background:
     linear-gradient(rgba(6, 32, 58, .62), rgba(6, 32, 58, .80)),
     var(--accueil-photo) center 42% / cover no-repeat,
     linear-gradient(160deg, var(--navy-2), var(--navy) 65%);
 }
-.hero-logo { border-radius: 50%; background: #fff; padding: 6px; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
-.hero h1 { margin: .8rem 0 .1rem; font-size: clamp(1.9rem, 5.5vw, 3.2rem); font-weight: 900; text-transform: uppercase; letter-spacing: .02em; text-shadow: 0 2px 14px rgba(0,0,0,.55); }
-.hero-sub { margin: .35rem auto 0; max-width: 52rem; color: var(--yellow); font-size: clamp(1.05rem, 2.4vw, 1.3rem); font-weight: 600; line-height: 1.45; text-shadow: 0 2px 12px rgba(0,0,0,.6); }
-.hero-next { margin: 1.6rem auto 0; max-width: 34rem; background: rgba(255,255,255,.1);
-  border: 1px solid rgba(255,255,255,.25); border-radius: var(--radius); padding: .9rem 1.1rem; }
+.hero-logo { width: 92px; height: 92px; border-radius: 50%; background: #fff; padding: 4px; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+.hero h1 { margin: .45rem 0 .05rem; font-size: clamp(1.7rem, 4.2vw, 2.45rem); line-height: 1.12; font-weight: 900; text-transform: uppercase; letter-spacing: .02em; text-shadow: 0 2px 14px rgba(0,0,0,.55); }
+.hero-sub { margin: .25rem auto 0; max-width: 52rem; color: var(--yellow); font-size: clamp(.98rem, 2vw, 1.12rem); font-weight: 600; line-height: 1.35; text-shadow: 0 2px 12px rgba(0,0,0,.6); }
+.hero-next { margin: .95rem auto 0; max-width: 34rem; background: rgba(255,255,255,.1);
+  border: 1px solid rgba(255,255,255,.25); border-radius: var(--radius); padding: .6rem 1rem; }
 .hero-next .label { text-transform: uppercase; font-size: .72rem; letter-spacing: .14em; color: #bcd6ec; font-weight: 700; }
 .hero-next .affiche { font-size: 1.12rem; font-weight: 800; margin: .25rem 0; }
 .hero-next .quand { color: #dcecf8; font-size: .92rem; }
-.hero-actions { margin-top: 1.4rem; display: flex; gap: .7rem; justify-content: center; flex-wrap: wrap; }
+.hero-actions { margin-top: .9rem; display: flex; gap: .7rem; justify-content: center; flex-wrap: wrap; }
 .btn { display: inline-block; text-decoration: none; font-weight: 800; border-radius: 999px; padding: .65rem 1.3rem; }
 .btn-yellow { background: var(--yellow); color: var(--navy); }
 .btn-yellow:hover { background: #ffd83d; }
@@ -152,6 +155,13 @@ a { color: var(--accent); }
 .section-title span { color: var(--accent); }
 .sub-title { font-size: 1.25rem; font-weight: 800; margin: 2rem 0 .8rem; }
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
+/* Accueil, "Dernieres actus" : 4 tuiles de meme largeur
+   (Cagnotte Decathlon epinglee a gauche, puis les 3 actus
+   les plus recentes), 2 par ligne sur mobile. */
+#home-actus { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+#home-actus .card--epinglee { border: 2px solid var(--yellow); }
+@media (max-width: 900px) {
+  #home-actus { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
   padding: 1.1rem 1.2rem; box-shadow: 0 2px 8px rgba(16, 39, 61, .06); }
 .card h3 { margin: .4rem 0 .45rem; font-size: 1.08rem; }
@@ -1538,13 +1548,14 @@ window.CPN_DATA = {
      EXCEPTION : une actu avec epinglee: true (la Cagnotte
      Decathlon) reste TOUJOURS en premiere position dans
      "Toutes les actus", meme si une actu plus recente est
-     ajoutee au-dessus d'elle dans cette liste. Elle ne prend
-     pas la place d'une des trois "Dernieres actus" de l'accueil. */
+     ajoutee au-dessus d'elle dans cette liste. Sur l'accueil,
+     elle occupe la tuile de gauche des quatre "Dernieres
+     actus", avant les trois actus les plus recentes. */
   actualites: [
     {
       epinglee: true,
       date: "1er janvier 2027", jour: "01", mois: "JANV.", annee: "2027", rubrique: "Partenaire",
-      titre: "Cagnotte Décathlon",
+      titre: "Cagnotte Décathlon : soutenez le club gratuitement",
       resume: "Notre partenaire Decathlon nous fait bénéficier d’une cagnotte qui permet au club de faire des achats de matériel : scannez le QR code, c’est 100 % gratuit pour vous…",
       paragraphes: [
         "💰 – Notre partenaire Decathlon, nous fait bénéficier d’une cagnotte qui permet au club de faire des achats de matériel 🏓. Chacun d’entre vous 🫵 peut nous aider. Voici la démarche à suivre ⬇️",
@@ -1869,7 +1880,9 @@ window.CPN_RENDER = function (D) {
      galerie complete remplace la vignette. */
   function carteActu(a, resumeSeulement, index) {
     if (resumeSeulement) {
-      return '<article class="card">' + enteteActu(a) +
+      return '<article class="card' +
+        (a.epinglee ? " card--epinglee" : "") + '">' +
+        enteteActu(a) +
         "<p>" + esc(a.resume) + "</p>" +
         '<a class="lire" href="#actus/' + index +
         '">Lire la suite →</a></article>';
@@ -1937,16 +1950,20 @@ window.CPN_RENDER = function (D) {
     });
   }
 
-  /* Accueil : les 3 actus les plus recentes (hors actu epinglee,
-     qui ne doit pas prendre leur place), par ordre de date
-     croissant. "Toutes les actus" : l'actu epinglee (Cagnotte
-     Decathlon) toujours en premier, puis les autres dans
-     l'ordre de la liste (plus recentes d'abord) ; les index
-     d'origine sont conserves pour les liens #actus/<index>. */
-  $("home-actus").innerHTML = D.actualites
-    .map(function (a, i) { return { a: a, i: i }; })
-    .filter(function (x) { return !x.a.epinglee; })
-    .slice(0, 3).reverse()
+  /* Accueil : 4 tuiles. A gauche, l'actu epinglee (Cagnotte
+     Decathlon) ; puis les 3 actus les plus recentes (hors
+     epinglee), par ordre de date croissant. "Toutes les
+     actus" : l'actu epinglee toujours en premier, puis les
+     autres dans l'ordre de la liste (plus recentes d'abord) ;
+     les index d'origine sont conserves pour les liens
+     #actus/<index> ("Lire la suite" ouvre l'actu depliee). */
+  var actusIndexees = D.actualites
+    .map(function (a, i) { return { a: a, i: i }; });
+  $("home-actus").innerHTML = actusIndexees
+    .filter(function (x) { return x.a.epinglee; })
+    .concat(actusIndexees
+      .filter(function (x) { return !x.a.epinglee; })
+      .slice(0, 3).reverse())
     .map(function (x) { return carteActu(x.a, true, x.i); }).join("");
   $("actus-list").innerHTML = D.actualites
     .map(function (a, i) { return { a: a, i: i }; })

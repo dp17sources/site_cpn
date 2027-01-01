@@ -100,6 +100,14 @@ var RENCONTRES = [
 ];
 
 /**
+ * Envoie le calendrier de la saison (2 images + PDF) rangé dans le
+ * fichier Medias.html, seulement quand un visiteur ouvre cette page.
+ */
+function getCalendrier() {
+  return JSON.parse(HtmlService.createTemplateFromFile('Medias').getRawContent());
+}
+
+/**
  * Lit les scores déjà saisis.
  * Ils sont rangés dans les « propriétés du script » (PropertiesService),
  * sous forme de texte JSON, par exemple :
@@ -205,6 +213,7 @@ function saveScore(code, matchId, scoreRecevant, scoreVisiteur) {
   }
   return {
     ok: true,
+    rencontres: getData().rencontres,
     message: effacer
       ? 'Score effacé : la rencontre est de nouveau « à venir ».'
       : 'Score enregistré : ' + rec + ' – ' + vis + '.'

@@ -682,6 +682,13 @@ table.planning-semaine td { vertical-align: top; background: #fff;
 #page-club.vue-entrainements .card-contact {
   display: none !important; }
 #page-club.vue-entrainements #club-cards { margin-top: 0; }
+/* Vue Entraînements : pas de pastille « Refermer » (encart
+   ouvert d'office, rien a refermer dans cet onglet). Le
+   bouton Ouvrir / Refermer reste dans la vue generale. */
+#page-club.vue-entrainements .entrainements-chevron {
+  display: none; }
+#page-club.vue-entrainements .entrainements-toggle {
+  cursor: default; }
 .inscriptions-titre { margin: .2rem 0; }
 .inscriptions-nom { font-size: 1.35rem; font-weight: 900;
   color: var(--navy); }
@@ -2317,6 +2324,11 @@ window.CPN_RENDER = function (D) {
       var bouton = ev.target.closest
         ? ev.target.closest("#entrainements-toggle") : null;
       if (!bouton) return;
+      /* Onglet Entraînements : pas de « Refermer », le clic
+         sur l'en-tête ne replie pas le planning. */
+      var pageClub = $("page-club");
+      if (pageClub && pageClub.classList.contains(
+          "vue-entrainements")) return;
       definirEntrainements(bouton.getAttribute("aria-expanded") !== "true");
     });
   }
